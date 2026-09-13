@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 简约扁平头像示例：作为名片中的“个人信息照片”占位使用 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img">
+  <title>人物头像占位图</title>
+
+  <defs>
+    <!-- 背景：柔和的双色渐变 -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dfe7f5" />
+      <stop offset="1" stop-color="#c3d0ea" />
+    </linearGradient>
+  </defs>
+
+  <!-- 头像背景 -->
+  <rect width="128" height="128" fill="url(#bg)" />
+
+  <!-- 头发（先绘制，位于脸部下层，上方露出半圆） -->
+  <circle cx="64" cy="50" r="22" fill="#3b4252" />
+
+  <!-- 脸部 -->
+  <circle cx="64" cy="61" r="19" fill="#f2d3bd" />
+
+  <!-- 微笑线条 -->
+  <path d="M56 67 Q60 70 68 67" fill="none" stroke="#c99a83" stroke-width="2" stroke-linecap="round" />
+
+  <!-- 上半身剪影（底部超出画布，视觉上自然“入画”） -->
+  <ellipse cx="64" cy="122" rx="42" ry="24" fill="#64748b" />
+</svg>

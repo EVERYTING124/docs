@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!--
+  ============================================
+  个人名片 · 简约卡片式
+  本文件仅负责页面【结构】（HTML），
+  全部【样式】请见 css/style.css（分离书写）。
+  ============================================
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="张三的个人名片：联系方式展示" />
+  <title>个人名片 · 张三</title>
+
+  <!-- 引入外部样式文件（结构与样式分离） -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- 名片主卡片：居中布局交给 CSS 处理 -->
+  <main class="card">
+
+    <!-- ① 圆形头像 -->
+    <div class="card__avatar">
+      <img
+        class="card__avatar-img"
+        src="avatar.svg"
+        alt="张三的头像"
+      />
+    </div>
+
+    <!-- ② 姓名 -->
+    <h1 class="card__name">张三</h1>
+
+    <!-- ③ 职位 / 头衔 -->
+    <p class="card__role">前端工程师 · UI 设计师</p>
+
+    <!-- ④ 分隔线：将“人的信息”与“联系方式”分隔 -->
+    <hr class="card__divider" />
+
+    <!-- ⑤ 联系方式列表 -->
+    <ul class="card__contacts">
+
+      <!-- 邮箱 -->
+      <li class="card__contact">
+        <!-- 邮箱图标（内联 SVG，stroke 使用 currentColor 跟随文字颜色） -->
+        <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path d="M8 9h8M8 15h8" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" />
+        </svg>
+        <a class="card__link" href="mailto:zhangsan@example.com">zhangsan@example.com</a>
+      </li>
+
+      <!-- 电话 -->
+      <li class="card__contact">
+        <!-- 电话图标（简化听筒形状） -->
+        <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="7" y="3.5" width="10" height="3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <rect x="7" y="17.5" width="10" height="3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <line x1="7" y1="5" x2="7" y2="19" stroke="currentColor" stroke-width="1.6" />
+          <line x1="17" y1="5" x2="17" y2="19" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+        <a class="card__link" href="tel:+8613800000000">+86 138-0000-0000</a>
+      </li>
+
+      <!-- 所在地（纯文本，无链接） -->
+      <li class="card__contact">
+        <!-- 定位图标（原点 + 直线组成的简易地图钉） -->
+        <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="4.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <line x1="12" y1="7" x2="12" y2="20" stroke="currentColor" stroke-width="1.6" />
+          <line x1="6" y1="13" x2="18" y2="13" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+        <span>上海 · 中国</span>
+      </li>
+
+    </ul>
+  </main>
+</body>
+</html>
