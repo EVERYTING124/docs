@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成都必游景点 · 卡片轮播</title>
+  <style>
+    /* =====================
+       全局重置 & 设计变量
+       ===================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-page: #F8F6F1;          /* 浅米白背景 */
+      --green-deep: #005B49;       /* 深青绿主色 */
+      --text-gray: #666666;        /* 描述文字颜色 */
+      --card-radius: 12px;
+      --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); /* 极淡的阴影 */
+      --gap: 24px;                 /* 卡片间距 */
+      --arrow-size: 44px;
+      --arrow-offset: -56px;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: var(--green-deep);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* =====================
+       区域与标题
+       ===================== */
+    .attractions {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+    }
+
+    .attractions__title {
+      text-align: center;
+      font-size: clamp(2rem, 4.5vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--green-deep);
+      margin-bottom: 48px;
+    }
+
+    /* =====================
+       轮播结构
+       ===================== */
+    .carousel {
+      position: relative;
+    }
+
+    .carousel__viewport {
+      overflow: hidden;
+      padding: 10px 0; /* 防止卡片阴影被裁切 */
+    }
+
+    /* 轨道：Flex 横向排列，不换行 */
+    .carousel__track {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: var(--gap);
+      transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      will-change: transform;
+    }
+
+    /* =====================
+       卡片样式（对齐截图）
+       ===================== */
+    .card {
+      flex-shrink: 0;
+      background: #ffffff;
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      text-align: center;
+      /* 默认两列展示 */
+      flex: 0 0 calc((100% - var(--gap) * 1) / 2);
+    }
+
+    .card__img {
+      width: 100%;
+      height: 200px; /* 比例更接近截图 */
+      object-fit: cover;
+      display: block;
+      background-color: #e8e4dc;
+    }
+
+    .card__body {
+      padding: 24px 16px 28px; /* 增加上下留白，让卡片更舒展 */
+    }
+
+    .card__title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--green-deep);
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .card__desc {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-gray);
+      padding: 0 8px;
+    }
+
+    /* =====================
+       箭头与指示器
+       ===================== */
+    .carousel__arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: var(--arrow-size);
+      height: var(--arrow-size);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+      color: var(--green-deep);
+      font-size: 1.6rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      user-select: none;
+      opacity: 0.8; /* 默认半透明，悬停显示 */
+    }
+
+    .carousel__arrow:hover {
+      background: var(--green-deep);
+      color: #fff;
+      opacity: 1;
+    }
+
+    .carousel__arrow--prev { left: var(--arrow-offset); }
+    .carousel__arrow--next { right: var(--arrow-offset); }
+
+    .carousel__dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 36px;
+      min-height: 24px;
+    }
+
+    .carousel__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d0dbd7;
+      transition: all 0.3s;
+      padding: 0;
+    }
+
+    .carousel__dot.is-active {
+      background: var(--green-deep);
+      transform: scale(1.4);
+    }
+
+    /* =====================
+       响应式自适应
+       ===================== */
+    /* PC：>1024px，一屏 4 张 */
+    @media (min-width: 1025px) {
+      .card {
+        flex: 0 0 calc((100% - var(--gap) * 3) / 4);
+      }
+    }
+
+    /* 平板：768–1024px，一屏 3 张 */
+    @media (min-width: 768px) and (max-width: 1024px) {
+      .card {
+        flex: 0 0 calc((100% - var(--gap) * 2) / 3);
+      }
+      :root {
+        --arrow-offset: -20px; /* 平板视口变窄，箭头向内收 */
+      }
+    }
+
+    /* 小屏：480–767px，一屏 2 张 */
+    @media (min-width: 480px) and (max-width: 767px) {
+      .card {
+        flex: 0 0 calc((100% - var(--gap) * 1) / 2);
+      }
+      :root { --gap: 16px; --arrow-offset: -10px; }
+      .card__img { height: 160px; }
+      .card__title { font-size: 1.15rem; }
+      .card__desc { font-size: 0.85rem; }
+    }
+
+    /* 手机：<480px，一屏 1 张 */
+    @media (max-width: 479px) {
+      .card {
+        flex: 0 0 100%;
+      }
+      :root { --arrow-offset: -5px; }
+      .carousel__arrow {
+        width: 36px;
+        height: 36px;
+        font-size: 1.2rem;
+      }
+      .card__img { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="attractions">
+    <h1 class="attractions__title">成都必游景点</h1>
+
+    <div class="carousel" id="carousel">
+
+      <button class="carousel__arrow carousel__arrow--prev" type="button" aria-label="上一张">‹</button>
+
+      <div class="carousel__viewport">
+        <ul class="carousel__track" id="track">
+
+          <!-- 1. 宽窄巷子 -->
+          <li class="card">
+            <img class="card__img" 
+                 src="https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=640&h=420&fit=crop" 
+                 alt="宽窄巷子" loading="lazy">
+            <div class="card__body">
+              <h2 class="card__title">宽窄巷子</h2>
+              <p class="card__desc">老成都街巷，青砖灰瓦，感受市井烟火</p>
+            </div>
+          </li>
+
+          <!-- 2. 大熊猫基地 -->
+          <li class="card">
+            <img class="card__img" 
+                 src="https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=640&h=420&fit=crop" 
+                 alt="大熊猫基地" loading="lazy">
+            <div class="card__body">
+              <h2 class="card__title">大熊猫基地</h2>
+              <p class="card__desc">看国宝大熊猫，软萌治愈</p>
+            </div>
+          </li>
+
+          <!-- 3. 锦里古街 -->
+          <li class="card">
+            <img class="card__img" 
+                 src="https://images.unsplash.com/photo-1558981851-3c0e0f8c3a3c?w=640&h=420&fit=crop" 
+                 alt="锦里古街" loading="lazy">
+            <div class="card__body">
+              <h2 class="card__title">锦里古街</h2>
+              <p class="card__desc">红灯古巷，夜游氛围感拉满</p>
+            </div>
+          </li>
+
+          <!-- 4. 武侯祠 -->
+          <li class="card">
+            <img class="card__img" 
+                 src="https://images.unsplash.com/photo-1627904191878-2e5f28b0d8e7?w=640&h=420&fit=crop" 
+                 alt="武侯祠" loading="lazy">
+            <div class="card__body">
+              <h2 class="card__title">武侯祠</h2>
+              <p class="card__desc">三国圣地，缅怀诸葛丞相</p>
+            </div>
+          </li>
+
+          <!-- 5. 杜甫草堂 -->
+          <li class="card">
+            <img class="card__img" 
+                 src="https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=640&h=420&fit=crop" 
+                 alt="杜甫草堂" loading="lazy">
+            <div class="card__body">
+              <h2 class="card__title">杜甫草堂</h2>
+              <p class="card__desc">诗圣故居，竹林幽深，红墙夹道</p>
+            </div>
+          </li>
+
+          <!-- 6. 都江堰 -->
+          <li class="card">
+            <img class="card__img" 
+                 src="https://images.unsplash.com/photo-1758032454287-3f69e88f9b9b?w=640&h=420&fit=crop" 
+                 alt="都江堰" loading="lazy">
+            <div class="card__body">
+              <h2 class="card__title">都江堰</h2>
+              <p class="card__desc">千年水利奇迹，拜水都江堰</p>
+            </div>
+          </li>
+
+        </ul>
+      </div>
+
+      <button class="carousel__arrow carousel__arrow--next" type="button" aria-label="下一张">›</button>
+
+      <div class="carousel__dots" id="dots"></div>
+
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const carousel = document.getElementById('carousel');
+      const viewport = carousel.querySelector('.carousel__viewport');
+      const track = document.getElementById('track');
+      const dotsWrap = document.getElementById('dots');
+      const prevBtn = carousel.querySelector('.carousel__arrow--prev');
+      const nextBtn = carousel.querySelector('.carousel__arrow--next');
+      const cards = Array.from(track.children);
+
+      let currentIndex = 0;
+      let perView = 1;
+      let slideStep = 0;
+      let maxIndex = 0;
+      let dotEls = [];
+      let autoTimer = null;
+      let resizeTimer = null;
+      let isHovering = false;
+
+      const AUTO_DELAY = 3000;
+
+      function calcLayout() {
+        const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 24;
+        const cardWidth = cards[0].getBoundingClientRect().width;
+        const viewportWidth = viewport.getBoundingClientRect().width;
+        
+        slideStep = cardWidth + gap;
+        perView = Math.max(1, Math.floor((viewportWidth + gap) / slideStep));
+        maxIndex = Math.max(0, cards.length - perView);
+      }
+
+      function applyTransform() {
+        track.style.transform = `translate3d(-${currentIndex * slideStep}px, 0, 0)`;
+      }
+
+      function updateDots() {
+        dotEls.forEach((dot, i) => dot.classList.toggle('is-active', i === currentIndex));
+      }
+
+      function buildDots() {
+        dotEls = [];
+        dotsWrap.innerHTML = '';
+        for (let i = 0; i <= maxIndex; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'carousel__dot' + (i === currentIndex ? ' is-active' : '');
+          btn.addEventListener('click', () => goTo(i));
+          dotsWrap.appendChild(btn);
+          dotEls.push(btn);
+        }
+      }
+
+      function goTo(index) {
+        if (maxIndex < 0) return;
+        if (index < 0) index = maxIndex;
+        if (index > maxIndex) index = 0;
+        
+        currentIndex = index;
+        applyTransform();
+        updateDots();
+      }
+
+      function next() { goTo(currentIndex + 1); }
+      function prev() { goTo(currentIndex - 1); }
+
+      function startAuto() {
+        stopAuto();
+        if (!isHovering) autoTimer = setInterval(next, AUTO_DELAY);
+      }
+
+      function stopAuto() {
+        if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      }
+
+      function onResize() {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          const oldPerView = perView;
+          calcLayout();
+          currentIndex = Math.min(currentIndex, maxIndex);
+          buildDots();
+          applyTransform();
+          updateDots();
+          // 如果显示数量变化，重置自动播放定时器以防错乱
+          if (oldPerView !== perView) startAuto();
+        }, 150);
+      }
+
+      prevBtn.addEventListener('click', prev);
+      nextBtn.addEventListener('click', next);
+
+      carousel.addEventListener('mouseenter', () => { isHovering = true; stopAuto(); });
+      carousel.addEventListener('mouseleave', () => { isHovering = false; startAuto(); });
+      document.addEventListener('visibilitychange', () => { document.hidden ? stopAuto() : startAuto(); });
+      window.addEventListener('resize', onResize);
+
+      function init() {
+        calcLayout();
+        buildDots();
+        applyTransform();
+        startAuto();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
